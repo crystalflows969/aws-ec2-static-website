@@ -1,4 +1,4 @@
-name: Deploy Static Website to AWS EC2
+name: Deploy Website on AWS EC2
 
 on:
   push:
@@ -8,29 +8,16 @@ on:
 jobs:
   deploy:
     name: Deploy Website
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Deploy Website to EC2
-        uses: appleboy/scp-action@v1
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          source: "index.html,style.css"
-          target: "/tmp/website"
+      - name: Display Deployment Message
+        run: echo "GitHub Actions Self Hosted Runner Connected Successfully!"
 
-      - name: Copy Files to Apache Directory
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            sudo cp /tmp/website/index.html /var/www/html/
-            sudo cp /tmp/website/style.css /var/www/html/
-            sudo systemctl restart apache2
-            echo "Website deployed successfully!"
+      - name: Deploy Website
+        run: |
+          sudo cp -r ./* /var/www/html/
+          echo "Website Deployed Successfully!"
